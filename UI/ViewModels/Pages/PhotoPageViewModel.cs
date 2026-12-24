@@ -723,10 +723,11 @@ public partial class PhotoPageViewModel : UiVM<PhotoPageView>
 		AxisSnapshot? found = snapshot.Axes.Cast<AxisSnapshot?>().FirstOrDefault(a => a!.Value.Id == AppConfig.Operation.ZAxisId);
 		if (!found.HasValue) { error = "未读到轴"; return false; }
 		AxisSnapshot axis = found.Value;
-		z = axis.CommandPositionMm;
+		z = axis.FeedbackPositionMm;
 		PositionDiagLog.Write("UI",
-			$"TryReadCurrentZ snapshotValid={snapshot.Valid} motionAxes={snapshot.Axes.Count} z={z:F3}");
-		if (!double.IsFinite(z)) { error = "位置无效"; return false; }
+			$"TryReadCurrentZ snapshotValid={snapshot.Valid} motionAxes={snapshot.Axes.Count} cmd={axis.CommandPositionMm:F3} "
+			+ $"feedbackValid={axis.FeedbackValid} feedback={axis.FeedbackPositionMm:F3}");
+		if (!axis.FeedbackValid || !double.IsFinite(z)) { error = "编码器反馈位置无效"; return false; }
 		error = string.Empty;
 		return true;
 	}
@@ -806,7 +807,9 @@ public partial class PhotoPageViewModel : UiVM<PhotoPageView>
 		SafetyBannerTextBrush = safe ? Brush.Parse("#2E7D32") : (safety.IsHealthy ? Brush.Parse("#E65100") : Brush.Parse("#C62828"));
 
 		AxisSafetySnapshot? z = safety.Axes.FirstOrDefault(a => a.Id == AppConfig.Operation.ZAxisId);
-		string newZText = z == null ? "--" : $"{z.CheckPositionMm:F3} mm";
+		string newZText = motionZ.HasValue && motionZ.Value.FeedbackValid && double.IsFinite(motionZ.Value.FeedbackPositionMm)
+			? $"{motionZ.Value.FeedbackPositionMm:F3} mm"
+			: "--";
 		// —— 临时位置诊断：确认 UI 读到的 SafetySnapshot 以及要写入的文本 ——
 		DateTime uiDiagNow = DateTime.UtcNow;
 		if ((uiDiagNow - _lastUiPositionDiagUtc).TotalMilliseconds >= 250)
@@ -817,7 +820,9 @@ public partial class PhotoPageViewModel : UiVM<PhotoPageView>
 				+ $"motionHash={System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(MotionService)} safetyTime={safety.DateTimeUtc.ToString("HH:mm:ss.fff")} "
 				+ $"safetyValid={safety.Valid} safetyAxes={safety.Axes.Count} zNull={z == null} "
 				+ $"zCheck={(z == null ? "null" : z.CheckPositionMm.ToString("F3"))} oldText={CurrentZText} newText={newZText} "
-				+ $"motionValid={motion.Valid} motionAxes={motion.Axes.Count} motionZ={(motionZ.HasValue ? motionZ.Value.CommandPositionMm.ToString("F3") : "null")}");
+				+ $"motionValid={motion.Valid} motionAxes={motion.Axes.Count} "
+				+ $"motionCmd={(motionZ.HasValue ? motionZ.Value.CommandPositionMm.ToString("F3") : "null")} "
+				+ $"motionFeedback={(motionZ.HasValue && motionZ.Value.FeedbackValid ? motionZ.Value.FeedbackPositionMm.ToString("F3") : "invalid")}");
 		}
 		CurrentZText = newZText;
 

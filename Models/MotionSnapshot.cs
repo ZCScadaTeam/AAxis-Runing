@@ -4,6 +4,8 @@ public readonly record struct AxisSnapshot(
 	short Id,
 	string Name,
 	double CommandPositionMm,
+	double FeedbackPositionMm,
+	bool FeedbackValid,
 	bool ServoOn,
 	bool Alarm,
 	bool EmergencyStop,

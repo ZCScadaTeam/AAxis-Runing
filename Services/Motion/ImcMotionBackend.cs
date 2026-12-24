@@ -253,6 +253,21 @@ public sealed class ImcMotionBackend : IMotionBackend
 						curpos[axis] = directPosRaw[axis];
 				}
 			}
+			// 编码器反馈位置用于界面显示；GetEncp 返回机械位置，批量结果异常时用 encpLoc(78) 直读兜底。
+			int[] encp = new int[n];
+			bool[] encValid = new bool[n];
+			int encRet = IMC_Pkg.PKG_IMC_GetEncp(h, ref encp[0], n);
+			for (int axis = 0; axis < n; axis++)
+			{
+				encValid[axis] = encRet != 0;
+				int directEnc = 0;
+				int directEncRet = IMC_Pkg.PKG_IMC_GetParam32(h, ImcParam.encpLoc, ref directEnc, axis);
+				if (directEncRet != 0)
+				{
+					encp[axis] = directEnc;
+					encValid[axis] = true;
+				}
+			}
 			int errRet = IMC_Pkg.PKG_IMC_GetErrorReg(h, err, n);
 			int movRet = IMC_Pkg.PKG_IMC_GetMoving(h, moving, n);
 			int ginRet = IMC_Pkg.PKG_IMC_GetGin(h, gin);
@@ -260,7 +275,8 @@ public sealed class ImcMotionBackend : IMotionBackend
 			// —— 临时位置诊断：写入程序目录 data/logs/position-diag.log，排查后删除 ——
 			ushort diagErr0 = err[0], diagMoving0 = moving[0];
 			string diagKey = $"{getRet}|{string.Join(",", getCurposRaw)}|{string.Join(",", directRetRaw)}|{string.Join(",", directPosRaw)}|"
-				+ $"{posRet}|{string.Join(",", curpos)}|{errRet}|{diagErr0}|{movRet}|{diagMoving0}|{ginRet}";
+				+ $"{posRet}|{string.Join(",", curpos)}|{encRet}|{string.Join(",", encp)}|{string.Join(",", encValid)}|"
+				+ $"{errRet}|{diagErr0}|{movRet}|{diagMoving0}|{ginRet}";
 			DateTime diagNow = DateTime.UtcNow;
 			double diagSinceMs = (diagNow - _lastPositionDiagUtc).TotalMilliseconds;
 			if (_lastPositionDiagKey.Length == 0 || diagSinceMs >= 1000 || (diagKey != _lastPositionDiagKey && diagSinceMs >= 100))
@@ -271,6 +287,7 @@ public sealed class ImcMotionBackend : IMotionBackend
 				PositionDiagLog.Write("POS",
 					$"naxis={n} zAxisId={_appConfig.Operation.ZAxisId} getRet={getRet} getRaw=[{string.Join(",", getCurposRaw)}] "
 					+ $"paramRet=[{string.Join(",", directRetRaw)}] paramRaw=[{string.Join(",", directPosRaw)}] final=[{string.Join(",", curpos)}] posRet={posRet} "
+					+ $"encRet={encRet} encRaw=[{string.Join(",", encp)}] encValid=[{string.Join(",", encValid)}] "
 					+ $"errRet={errRet} err0=0x{diagErr0:X4} movRet={movRet} moving0={diagMoving0} ginRet={ginRet} "
 					+ $"mcsRet={diagMcsposRet} mcsRaw={diagMcspos} velRet={diagCurVelRet} velRaw={diagCurVel} vel={ImcParam.FromS1616(diagCurVel):F3}");
 				_lastPositionDiagUtc = diagNow;
@@ -314,8 +331,9 @@ public sealed class ImcMotionBackend : IMotionBackend
 				// GetCurpos 返回的是脉冲数，界面、配方和安全到位比较统一使用 mm。
 				double pulsesPerMm = cfg.PulsesPerMm;
 				double commandPositionMm = curpos[i] / pulsesPerMm;
+				double feedbackPositionMm = encValid[i] ? encp[i] / pulsesPerMm : double.NaN;
 				axes.Add(new AxisSnapshot(
-					cfg.Id, cfg.Name, commandPositionMm, servoOn,
+					cfg.Id, cfg.Name, commandPositionMm, feedbackPositionMm, encValid[i], servoOn,
 					(error & 0x0040) != 0, (error & 0x0010) != 0,
 					(error & 0x0001) != 0, (error & 0x0002) != 0,
 					(aio & 0x0004) != 0, homed != 0, moving[i] != 0));

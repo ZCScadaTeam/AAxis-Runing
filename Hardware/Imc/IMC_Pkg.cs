@@ -94,7 +94,7 @@ namespace imcpkg
     /// <summary>
     /// 研为 IMC_Pkg.dll 托管绑定（源自厂商 IMCApp\Windows\inc\C#\IMC_Pkg.cs，2024-08-01）。
     /// 仅做必要修改：类可见性改为 public；部分数组形参按厂商头文件改为数组。
-    /// PKG_IMC_GetCurpos 保持与厂商 C# 示例一致的 ref int 签名。
+    /// PKG_IMC_GetCurpos / PKG_IMC_GetEncp 保持与厂商 C# 示例一致的 ref int 签名。
     /// 注意：厂商高层 API 统一返回 1=成功 / 0=失败（不是 0=OK），与 IMCnet 底层 API 不同。
     /// </summary>
     public class IMC_Pkg
@@ -671,7 +671,7 @@ namespace imcpkg
          [DllImport("IMC_Pkg.dll")]
          public static extern int 
 	         PKG_IMC_GetEncp(IntPtr Handle, 	    //设备句柄，
-	 				        int[] pos, 			    //用于保存机械位置的数组；单位为脉冲；[axisnum]
+	 				        ref int pos, 			    //用于保存机械位置的数组首元素；单位为脉冲；[axisnum]
 					        int axisnum);			//控制卡的轴数。
          //获得所有轴的指令位置
          [DllImport("IMC_Pkg.dll")]
