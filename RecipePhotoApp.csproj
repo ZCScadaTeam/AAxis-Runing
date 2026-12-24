@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>$(DotnetTargetFrameworkVersion)</TargetFramework>
+		<Nullable>enable</Nullable>
+		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+		<ApplicationManifest>Assets/app.manifest</ApplicationManifest>
+		<ApplicationIcon>Assets/Images/logo.ico</ApplicationIcon>
+		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<AvaloniaResource Include="Assets\**" />
+	</ItemGroup>
+
+	<!-- 导入本地构建定义文件 -->
+	<Import Project="build/DefBase.csproj"/>
+	<Import Project="build/DefCore.csproj"/>
+	<Import Project="build/DefUiApp.csproj"/>
+	<Import Project="build/DefWebApp.csproj"/>
+
+	<!--
+		ZCApp 公共层。授权判定在原生库 ZCApp.Native.dll 里，由 ZCApp.Core.dll 在启动时加载并验签；
+		项目层不直接引用它，只需把它和分离签名一起复制到输出目录。
+		已无任何授权程序集可引（ZCApp.Licensing.dll / SoftwareLicensing.dll 已删除）。
+	-->
+	<ItemGroup>
+		<Reference Include="$(CommonLibsPath)$(ProjectApplicationBaseName).Core.dll"/>
+		<Reference Include="$(CommonLibsPath)$(ProjectApplicationBaseName).Base.dll"/>
+	</ItemGroup>
+
+	<ItemGroup Condition="Exists('$(CommonLibsPath)ZCApp.Native.dll')">
+		<None Include="$(CommonLibsPath)ZCApp.Native.dll" Link="ZCApp.Native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+		<None Include="$(CommonLibsPath)ZCApp.Native.sig" Link="ZCApp.Native.sig" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+	</ItemGroup>
+
+	<!--
+		应用自身需要 System.Drawing（MainView / AppStartUpPage 用它把 logo.ico 转成 Avalonia Bitmap），
+		而 System.Drawing.Common 由 WinForms 引用带出。授权门禁窗在 ZCApp.Core.dll 内部，与本引用无关。
+	-->
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+	</ItemGroup>
+
+	<!-- 研为 iMC3042E 原生依赖：P/Invoke 默认从 exe 同目录加载 -->
+	<ItemGroup>
+		<None Include="libs\imc\*.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+	</ItemGroup>
+
+</Project>

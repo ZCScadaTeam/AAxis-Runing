@@ -1,0 +1,34 @@
+<UiTopLevelWindow
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:ui="using:RecipePhotoApp.UI"
+	xmlns:ctl="using:ZC.UI.ControlLibs"
+	x:Class="RecipePhotoApp.UI.MainWindow"
+	x:DataType="ui:AppVM"
+	Name="TopLevelWindow"
+	Title="产品配方拍照站"
+	WindowStartupLocation="CenterScreen"
+	WindowState="Normal"
+	UseLayoutRounding="True"
+	RenderOptions.BitmapInterpolationMode="HighQuality"
+	Width="1560" Height="940"
+	MinWidth="1280" MinHeight="760"
+	CanResize="True"
+	SystemDecorations="BorderOnly"
+	ExtendClientAreaChromeHints="NoChrome"
+	ExtendClientAreaToDecorationsHint="True"
+	ExtendClientAreaTitleBarHeightHint="30">
+	<Design.DataContext>
+		<ui:AppVM />
+	</Design.DataContext>
+<Grid Name="MainContentGrid" RowDefinitions="*">
+	<Border Name="WindowContentContainer"
+			Child="{Binding Ui.MainView.NavManager.ActiveContent}"
+			Background="Transparent">
+	</Border>
+	<!-- 自绘标题栏(NoChrome)下没有系统缩放边框，用框架的 WindowResizer 提供四边/四角拖拽缩放。 -->
+	<ctl:WindowResizer Name="WindowResizeOverlay"
+			HorizontalAlignment="Stretch"
+			VerticalAlignment="Stretch" />
+</Grid>
+</UiTopLevelWindow>

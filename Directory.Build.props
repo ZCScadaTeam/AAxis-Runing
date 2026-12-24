@@ -1,0 +1,56 @@
+<Project>
+
+	<PropertyGroup>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+		<Title>产品配方拍照站</Title>
+		<Product>产品配方拍照站</Product>
+		<Description>独立 .NET 11 Avalonia 产品配方拍照程序（含轴到位安全监控与报警监控）</Description>
+		<Version>1.0.0</Version>
+		<AssemblyVersion>1.0.0</AssemblyVersion>
+		<FileVersion>1.0.0</FileVersion>
+		<Authors>ZCScada</Authors>
+		<Company>ZC Scada</Company>
+		<NeutralLanguage>zh</NeutralLanguage>
+		<Copyright>zc.space</Copyright>
+	</PropertyGroup>
+
+	<!-- 自定义变量 -->
+	<PropertyGroup>
+		<CSharpLangVersion>preview</CSharpLangVersion>
+		<FrameworkName>ZC</FrameworkName>
+		<ProjectApplicationBaseName>ZCApp</ProjectApplicationBaseName>
+		<FrameworkUsingMode>single-assembly</FrameworkUsingMode>
+		<DotnetTargetFrameworkVersion>net11.0-windows</DotnetTargetFrameworkVersion>
+		<DotnetLangVersion>preview</DotnetLangVersion>
+
+		<!-- 本地路径（模板自包含） -->
+		<FrameworkLibsPath>$(MSBuildProjectDirectory)\libs\framework\</FrameworkLibsPath>
+		<CommonLibsPath>$(MSBuildProjectDirectory)\libs\common\</CommonLibsPath>
+		<NativeLibsPath>$(MSBuildProjectDirectory)\libs\native\</NativeLibsPath>
+		<SolutionDir>$(MSBuildProjectDirectory)\</SolutionDir>
+	</PropertyGroup>
+
+	<!-- 依赖版本 -->
+	<PropertyGroup>
+		<AvaloniaVersion>11.3.12</AvaloniaVersion>
+		<AvaloniaTreeDataGridVersion>11.1.1</AvaloniaTreeDataGridVersion>
+		<ReactiveUIVersion>22.2.1</ReactiveUIVersion>
+		<ReactiveUIAvaloniaVersion>11.3.8</ReactiveUIAvaloniaVersion>
+		<LiveChartsVersion>2.0.0-rc6.1</LiveChartsVersion>
+		<SqlSugarVersion>5.1.4.205</SqlSugarVersion>
+		<SqliteVersion>9.0.9</SqliteVersion>
+		<NLogVersion>6.0.3</NLogVersion>
+		<NewtonsoftJsonVersion>13.0.4</NewtonsoftJsonVersion>
+		<SystemIOPortsVersion>10.0.2</SystemIOPortsVersion>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<ProjectDir>$(MSBuildProjectDirectory)</ProjectDir>
+	</PropertyGroup>
+	<ItemGroup>
+		<CompilerVisibleProperty Include="ProjectDir"/>
+	</ItemGroup>
+
+</Project>

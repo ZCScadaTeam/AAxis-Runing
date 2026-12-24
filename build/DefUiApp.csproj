@@ -1,0 +1,54 @@
+<Project>
+	<PropertyGroup>
+		<IsRestorable>false</IsRestorable>
+	</PropertyGroup>
+	<!--文件结构 -->
+	<ItemGroup>
+		<AvaloniaResource Include="UI/Assets/**/*.*"/>
+		<AvaloniaXaml Update="UI/UiApp.axaml;UI/MainWindow.axaml" DependentUpon="AppVM.cs"/>
+		<Compile Update="UI/UiApp.cs;UI/AppWindowVM.cs;UI/AppWindow.axaml.cs" SubType="Code" DependentUpon="AppVM.cs"/>
+	</ItemGroup>
+
+	<!-- Framework UI (assembly 模式 — 分别引用各 UI 子模块 DLL) -->
+	<ItemGroup>
+		<Reference Include="$(FrameworkLibsPath)$(FrameworkName).UI.dll"/>
+		<Reference Include="$(FrameworkLibsPath)$(FrameworkName).UI.Theme.dll"/>
+	</ItemGroup>
+
+	<!-- Avalonia 全家桶 -->
+	<ItemGroup>
+		<PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="$(LiveChartsVersion)"/>
+		<PackageReference Include="Avalonia" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Diagnostics" Version="$(AvaloniaVersion)">
+			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="Avalonia.Controls.TreeDataGrid" Version="$(AvaloniaTreeDataGridVersion)"/>
+		<PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="$(AvaloniaVersion)"/>
+		<PackageReference Include="ReactiveUI" Version="$(ReactiveUIVersion)"/>
+		<PackageReference Include="ReactiveUI.Avalonia" Version="$(ReactiveUIAvaloniaVersion)"/>
+		<PackageReference Include="IconPacks.Avalonia" Version="1.3.0"/>
+
+		<AssemblyAttribute Include="Avalonia.Metadata.XmlnsDefinition">
+			<_Parameter1>https://github.com/avaloniaui</_Parameter1>
+			<_Parameter2>$(ProjectApplicationBaseName)</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="Avalonia.Metadata.XmlnsDefinition">
+			<_Parameter1>https://github.com/avaloniaui</_Parameter1>
+			<_Parameter2>$(ProjectApplicationBaseName).UI</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="Avalonia.Metadata.XmlnsDefinition">
+			<_Parameter1>https://github.com/avaloniaui</_Parameter1>
+			<_Parameter2>$(ProjectApplicationBaseName).UI.Views</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="Avalonia.Metadata.XmlnsDefinition">
+			<_Parameter1>https://github.com/avaloniaui</_Parameter1>
+			<_Parameter2>$(ProjectApplicationBaseName).UI.Controls</_Parameter2>
+		</AssemblyAttribute>
+	</ItemGroup>
+</Project>

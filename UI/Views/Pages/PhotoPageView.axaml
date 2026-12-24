@@ -1,0 +1,291 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RecipePhotoApp.UI.ViewModels"
+             xmlns:pages="using:RecipePhotoApp.UI.ViewModels.Pages"
+             xmlns:models="using:RecipePhotoApp.Models"
+             mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="850"
+             x:Class="RecipePhotoApp.UI.Views.Pages.PhotoPageView"
+             x:DataType="pages:PhotoPageViewModel">
+
+	<UserControl.Styles>
+		<Style Selector="Button.primary">
+			<Setter Property="Background" Value="#1976D2" />
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Padding" Value="16,8" />
+			<Setter Property="CornerRadius" Value="6" />
+		</Style>
+		<Style Selector="Button.danger">
+			<Setter Property="Background" Value="#E53935" />
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Padding" Value="14,8" />
+			<Setter Property="CornerRadius" Value="6" />
+		</Style>
+		<Style Selector="Border.card">
+			<Setter Property="Background" Value="#FFFFFF" />
+			<Setter Property="BorderBrush" Value="#DFE3E8" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="CornerRadius" Value="8" />
+			<Setter Property="Padding" Value="10" />
+		</Style>
+		<Style Selector="TextBox.height">
+			<Setter Property="FontSize" Value="15" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="HorizontalContentAlignment" Value="Right" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+		<!-- 控制卡连接：选择网口和 NodeID，手动打开设备 -->
+		<Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="8" Padding="12,8">
+			<StackPanel Spacing="5">
+				<Grid ColumnDefinitions="Auto,Auto,220,Auto,Auto,64,Auto,Auto,*,Auto" ColumnSpacing="8">
+					<TextBlock Text="控制卡连接" FontSize="14" FontWeight="SemiBold" Foreground="#263238" VerticalAlignment="Center" />
+					<TextBlock Grid.Column="1" Text="网口" Foreground="#546E7A" VerticalAlignment="Center" />
+					<ComboBox Grid.Column="2" ItemsSource="{Binding NetCards}" SelectedIndex="{Binding SelectedNetCardIndex, Mode=TwoWay}"
+					          IsEnabled="{Binding CanConnect}" HorizontalAlignment="Stretch" />
+					<Button Grid.Column="3" Content="刷新网口" Command="{Binding RefreshNetCardsCommand}" IsEnabled="{Binding CanConnect}" Padding="9,5" />
+					<TextBlock Grid.Column="4" Text="NodeID" Foreground="#546E7A" VerticalAlignment="Center" />
+					<TextBox Grid.Column="5" Text="{Binding NodeIdText, Mode=TwoWay}" IsEnabled="{Binding CanConnect}" MaxLength="2" />
+					<Button Grid.Column="6" Content="打开设备" Command="{Binding ConnectCardCommand}" IsEnabled="{Binding CanConnect}"
+					        Classes="primary" Padding="14,6" />
+					<Button Grid.Column="7" Content="断开" Command="{Binding DisconnectCardCommand}" IsEnabled="{Binding CanDisconnect}" Padding="12,6" />
+					<StackPanel Grid.Column="9" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+						<TextBlock Text="{Binding ConnectionText}" Foreground="{Binding ConnectionBrush}" FontSize="13" FontWeight="Bold" />
+						<TextBlock Text="{Binding Di0Text, StringFormat='DI0={0}'}" Foreground="#607D8B" FontSize="12" />
+					</StackPanel>
+				</Grid>
+				<Grid ColumnDefinitions="Auto,Auto,150,Auto,64,Auto,Auto,*,Auto" ColumnSpacing="8">
+					<TextBlock Text="TCP" FontSize="14" FontWeight="SemiBold" Foreground="#263238" VerticalAlignment="Center" />
+					<TextBlock Grid.Column="1" Text="地址" Foreground="#546E7A" VerticalAlignment="Center" />
+					<TextBox Grid.Column="2" Text="{Binding TcpHostText, Mode=TwoWay}" IsEnabled="{Binding CanConnectTcp}" />
+					<TextBlock Grid.Column="3" Text="端口" Foreground="#546E7A" VerticalAlignment="Center" />
+					<TextBox Grid.Column="4" Text="{Binding TcpPortText, Mode=TwoWay}" IsEnabled="{Binding CanConnectTcp}" MaxLength="5" />
+					<Button Grid.Column="5" Content="连接" Command="{Binding ConnectTcpCommand}" IsEnabled="{Binding CanConnectTcp}" Padding="12,5" />
+					<Button Grid.Column="6" Content="断开" Command="{Binding DisconnectTcpCommand}" IsEnabled="{Binding CanDisconnectTcp}" Padding="12,5" />
+					<StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+						<TextBlock Text="{Binding TcpStatusText}" Foreground="{Binding TcpStatusBrush}" FontSize="13" FontWeight="Bold" />
+					</StackPanel>
+				</Grid>
+				<StackPanel Spacing="2">
+					<TextBlock Text="{Binding ConnectionMessage}" FontSize="12" Foreground="#607D8B" TextWrapping="Wrap" />
+					<TextBlock Text="{Binding TcpMessage}" FontSize="12" Foreground="#607D8B" TextWrapping="Wrap" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<!-- 安全横幅 -->
+		<Border Grid.Row="1" Background="{Binding SafetyBannerBrush}" CornerRadius="8" Padding="14,10">
+			<Grid ColumnDefinitions="*,Auto">
+				<StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+					<Border Width="10" Height="10" CornerRadius="5" Background="{Binding SafetyBannerTextBrush}" VerticalAlignment="Center" />
+					<TextBlock Text="{Binding SafetyBanner}" Foreground="{Binding SafetyBannerTextBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+				</StackPanel>
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+					<Border Background="#EEF2F6" CornerRadius="6" Padding="9,4">
+						<TextBlock Text="{Binding ConnectionText}" Foreground="{Binding ConnectionBrush}" FontSize="12" FontWeight="SemiBold" />
+					</Border>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 主体：左配方 / 右步骤 -->
+		<Grid Grid.Row="2" ColumnDefinitions="330,14,*">
+			<!-- 左栏：产品配方 -->
+			<Border Grid.Column="0" Background="#F7F9FC" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="10">
+				<ScrollViewer VerticalScrollBarVisibility="Auto">
+					<StackPanel Margin="12" Spacing="10">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Border Width="4" Height="18" Background="#2196F3" CornerRadius="2" />
+							<TextBlock Text="产品配方" FontSize="17" FontWeight="Bold" Foreground="#263238" />
+						</StackPanel>
+
+						<StackPanel Spacing="3">
+							<TextBlock Text="当前配方" FontSize="12" Foreground="#607D8B" />
+							<ComboBox ItemsSource="{Binding Recipes}"
+							          SelectedItem="{Binding SelectedRecipe, Mode=TwoWay}"
+							          IsEnabled="{Binding CanEdit}"
+							          HorizontalAlignment="Stretch">
+								<ComboBox.ItemTemplate>
+									<DataTemplate x:DataType="models:RecipeDefinition">
+										<TextBlock Text="{Binding ProductName}" />
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+
+						<Border Classes="card">
+							<StackPanel Spacing="7">
+								<TextBlock Text="当前配方参数" FontSize="14" FontWeight="SemiBold" Foreground="#37474F" />
+								<Grid ColumnDefinitions="92,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+									<TextBlock Text="一次拍照位" VerticalAlignment="Center" Foreground="#546E7A" />
+									<TextBox Grid.Column="1" Classes="height" Text="{Binding PrimaryHeightText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Column="2" Text="mm" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="#607D8B" />
+									<CheckBox Grid.Row="1" Grid.ColumnSpan="3" Content="启用二次拍照" IsChecked="{Binding SecondPhotoEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+								</Grid>
+								<Grid ColumnDefinitions="92,*,Auto" IsVisible="{Binding SecondPhotoEnabled}">
+									<TextBlock Text="二次拍照位" VerticalAlignment="Center" Foreground="#546E7A" />
+									<TextBox Grid.Column="1" Classes="height" Text="{Binding SecondHeightText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Column="2" Text="mm" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="#607D8B" />
+								</Grid>
+								<Button Content="保存配方" Command="{Binding SaveRecipeCommand}" IsEnabled="{Binding CanEdit}"
+								        Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,6" />
+								<Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+									<Button Grid.Row="0" Grid.Column="0" Content="录入一次" Command="{Binding RecordPrimaryCommand}"
+									        IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" FontSize="11" />
+									<Button Grid.Row="0" Grid.Column="1" Content="录入二次" Command="{Binding RecordSecondaryCommand}"
+									        IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" FontSize="11" />
+									<Button Grid.Row="1" Grid.Column="0" Content="示教一次" Command="{Binding TeachPrimaryCommand}"
+									        IsEnabled="{Binding CanReadPosition}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" FontSize="11" />
+									<Button Grid.Row="1" Grid.Column="1" Content="示教二次" Command="{Binding TeachSecondaryCommand}"
+									        IsEnabled="{Binding CanReadPosition}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" FontSize="11" />
+								</Grid>
+							</StackPanel>
+						</Border>
+
+						<Border Classes="card">
+							<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+								<TextBlock Text="轴当前位置" FontSize="12" Foreground="#607D8B" VerticalAlignment="Center" />
+								<TextBlock Grid.Column="1" Text="{Binding CurrentZText}" FontSize="14" FontWeight="SemiBold" Foreground="#1565C0" VerticalAlignment="Center" />
+								<Button Grid.Column="2" Content="读取当前位置" Command="{Binding ReadCurrentPositionCommand}" IsEnabled="{Binding CanReadPosition}" Padding="8,4" FontSize="11" />
+							</Grid>
+						</Border>
+
+						<Border Classes="card">
+							<StackPanel Spacing="6">
+								<TextBlock Text="轴参数" FontSize="14" FontWeight="SemiBold" Foreground="#37474F" />
+								<Grid ColumnDefinitions="92,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+									<TextBlock Text="脉冲当量" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Column="1" Text="{Binding AxisFeedText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Column="2" Text="脉冲" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="1" Text="单位行程" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AxisScrewText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="1" Grid.Column="2" Text="mm" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="2" Text="速度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AxisSpeedText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="2" Grid.Column="2" Text="mm/s" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="3" Text="加速度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="3" Grid.Column="1" Text="{Binding AxisAccelText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="3" Grid.Column="2" Text="mm/s²" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="4" Text="点动加速度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AxisJogAccelText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="4" Grid.Column="2" Text="脉冲/ms²" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="5" Text="点动起始速度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="5" Grid.Column="1" Text="{Binding AxisJogStartSpeedText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="5" Grid.Column="2" Text="脉冲/ms" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+									<TextBlock Grid.Row="6" Text="点动速度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="6" Grid.Column="1" Text="{Binding AxisJogSpeedText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+									<TextBlock Grid.Row="6" Grid.Column="2" Text="脉冲/ms" Foreground="#607D8B" VerticalAlignment="Center" Margin="4,0,0,0" />
+								</Grid>
+								<Grid ColumnDefinitions="92,*" ColumnSpacing="8">
+									<TextBlock Text="点动轴" Foreground="#546E7A" VerticalAlignment="Center" />
+									<ComboBox Grid.Column="1" ItemsSource="{Binding JogAxes}"
+									          SelectedIndex="{Binding SelectedJogAxisIndex, Mode=TwoWay}"
+									          IsEnabled="{Binding CanSelectJogAxis}" HorizontalAlignment="Stretch" />
+								</Grid>
+								<Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+									<Button Content="{Binding ServoButtonText}" Command="{Binding EnableServoCommand}" IsEnabled="{Binding CanEnableServo}"
+									        Padding="4,5" FontSize="11" HorizontalContentAlignment="Center" />
+									<Button x:Name="JogNegativeButton" Grid.Column="1" Content="◀ 点动" IsEnabled="{Binding CanJog}"
+									        Padding="4,5" FontSize="11" HorizontalContentAlignment="Center" />
+									<Button x:Name="JogPositiveButton" Grid.Column="2" Content="点动 ▶" IsEnabled="{Binding CanJog}"
+									        Padding="4,5" FontSize="11" HorizontalContentAlignment="Center" />
+								</Grid>
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<Button Content="保存" Command="{Binding SaveAxisConfigCommand}" IsEnabled="{Binding CanEdit}" Padding="12,4" />
+									<TextBlock Text="{Binding AxisConfigMessage}" Foreground="#2E7D32" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" />
+								</StackPanel>
+							</StackPanel>
+						</Border>
+
+						<Border Classes="card">
+							<Grid ColumnDefinitions="*,*,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="3">
+								<TextBlock Text="OK" Foreground="#2E7D32" FontWeight="Bold" FontSize="12" />
+								<TextBlock Grid.Column="1" Text="NG" Foreground="#C62828" FontWeight="Bold" FontSize="12" />
+								<TextBlock Grid.Column="2" Text="良率" Foreground="#607D8B" FontSize="12" />
+								<TextBlock Grid.Row="1" Text="{Binding OkCountText}" FontSize="21" FontWeight="Bold" Foreground="#2E7D32" />
+								<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NgCountText}" FontSize="21" FontWeight="Bold" Foreground="#C62828" />
+								<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding YieldText}" FontSize="19" FontWeight="Bold" Foreground="#37474F" />
+								<Button Grid.RowSpan="2" Grid.Column="3" Content="清零" Command="{Binding ClearCountsCommand}" Padding="8,4" FontSize="11" VerticalAlignment="Center" />
+							</Grid>
+						</Border>
+
+						<Border Classes="card">
+							<StackPanel Spacing="6">
+								<TextBlock Text="新增配方" FontSize="14" FontWeight="SemiBold" Foreground="#37474F" />
+								<Grid ColumnDefinitions="60,*" RowDefinitions="Auto,Auto" RowSpacing="5">
+									<TextBlock Text="名称" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Column="1" Text="{Binding NewRecipeName, Mode=TwoWay}" Watermark="例如 产品C" />
+									<TextBlock Grid.Row="1" Text="一次高度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NewRecipeHeightText, Mode=TwoWay}" />
+								</Grid>
+								<CheckBox Content="启用二次拍照" IsChecked="{Binding NewRecipeSecondPhoto, Mode=TwoWay}" />
+								<Grid ColumnDefinitions="60,*" IsVisible="{Binding NewRecipeSecondPhoto}">
+									<TextBlock Text="二次高度" Foreground="#546E7A" VerticalAlignment="Center" />
+									<TextBox Grid.Column="1" Text="{Binding NewRecipeSecondHeightText, Mode=TwoWay}" />
+								</Grid>
+								<Button Content="新增配方" Command="{Binding AddRecipeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+							</StackPanel>
+						</Border>
+
+						<Border Background="#ECEFF1" CornerRadius="6" Padding="8">
+							<TextBlock Text="{Binding RecipeMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#455A64" />
+						</Border>
+					</StackPanel>
+				</ScrollViewer>
+			</Border>
+
+			<!-- 右栏：当前步骤 -->
+			<Border Grid.Column="2" Background="#F7F9FC" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="10">
+				<Grid RowDefinitions="Auto,*">
+					<Border Grid.Row="0" Background="#EEF2F6" CornerRadius="10,10,0,0" Padding="14,10">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Border Width="4" Height="18" Background="#4CAF50" CornerRadius="2" />
+							<TextBlock Text="当前步骤" FontSize="16" FontWeight="Bold" Foreground="#263238" />
+						</StackPanel>
+					</Border>
+					<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+						<ItemsControl ItemsSource="{Binding Steps}" Margin="12">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="vm:WorkflowStepItem">
+									<Border Background="{Binding CardBrush}" BorderBrush="{Binding BorderBrush}" BorderThickness="{Binding BorderThicknessValue}"
+									        CornerRadius="8" Margin="0,0,0,8" Padding="0">
+										<Grid ColumnDefinitions="14,Auto,*,Auto">
+											<Border Width="4" Margin="0,9" CornerRadius="2" HorizontalAlignment="Center" Background="{Binding BarBrush}" />
+											<Border Grid.Column="1" Width="28" Height="28" CornerRadius="14" VerticalAlignment="Center" Background="{Binding BadgeBrush}">
+												<TextBlock Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{Binding BadgeTextBrush}" />
+											</Border>
+											<StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,9">
+												<TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" Foreground="#263238" TextTrimming="CharacterEllipsis" />
+											</StackPanel>
+											<TextBlock Grid.Column="3" Text="{Binding StatusText}" Margin="8,0,12,0" VerticalAlignment="Center"
+											           FontSize="12" FontWeight="SemiBold" Foreground="{Binding StatusBrush}" />
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</ScrollViewer>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<!-- 运行控制区 -->
+		<Border Grid.Row="3" Background="#FFFFFF" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="10" Padding="12">
+			<Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+				<Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8">
+					<Button Content="▶ 开始运行" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}" Classes="primary" />
+					<Button Grid.Column="1" Content="■ 停止" Command="{Binding StopCommand}" IsEnabled="{Binding CanStop}" Classes="danger" />
+					<Button Grid.Column="2" Content="⟳ 复位/清报警" Command="{Binding ResetFaultsCommand}" Padding="12,8" />
+				</Grid>
+				<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+					<TextBlock Text="当前步骤：" Foreground="#607D8B" FontSize="12" />
+					<TextBlock Text="{Binding StatusMessage}" Foreground="#263238" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+				</StackPanel>
+			</Grid>
+		</Border>
+	</Grid>
+</UserControl>

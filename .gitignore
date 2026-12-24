@@ -1,0 +1,35 @@
+# ══════ IDE / 编辑器配置 ══════
+.vs/
+.vscode/
+.idea/
+*.user
+
+# ══════ .NET 构建产物 ══════
+bin/
+obj/
+Debug/
+out/
+cmake-build-*/
+*.Sln.dll
+*.Sln.pdb
+
+# ══════ NuGet / 依赖 ══════
+packages/
+*.nupkg
+*-lock.json
+
+# ══════ 自定义脚本/输出目录 ══════
+.bin-debug/
+.bin-release/
+scripts/private/
+logs/
+dist/
+node_modules/
+x64/
+
+# ══════ 白名单(必须提交) ══════
+!*.csproj.DotSettings
+!*.sln.DotSettings
+!*.csproj
+!libs/
+!libs/**/*

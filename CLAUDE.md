@@ -1,0 +1,35 @@
+# RecipePhotoApp 开发说明
+
+- 基于 `D:\Ver pro\ZC.CORE\src\templates\IndustrialTemplate` 复制；只使用 `libs/` 下预编译 ZC 库，不改框架源码。
+- TFM：`net11.0-windows`，Avalonia 11.3.12，.NET 11 SDK。
+- 输出类型 `WinExe`；ZC 框架在 `Debug` 目录启动时会 `AllocConsole`，`App.cs` 在启动时调用 `ConsoleUtils.FreeConsole()` 释放控制台。NLog 只写文件，不要再加 `ColoredConsole` 目标。
+- 右上角关闭按钮调用主窗口 `Close()`（`MyUiApp.Initialize` 把 Avalonia `ShutdownMode` 设为 `OnMainWindowClose`）。退出清理必须在 `Task.Run` 中执行 `app.Stop()`/`app.Destroy()`：在 Avalonia UI 线程同步等待会被其 SynchronizationContext 自锁，窗口消失但进程残留；`MyUiApp` 的 finally 兜底调用 `Environment.Exit(0)`。
+- 配置：`Assets/@data/AppConfig.json5`（构建后 `bin/Debug/data/AppConfig.json5`）。
+- 不要用 `Logger` 作为 IOC 注入属性名：ZC 日志注入要求属性名长度 > 6 且以 `Logger` 结尾，本项目用 `ServiceLogger` / `UILogger`。
+- 所有服务由 `[RegisterToIOC]` 注册；后台轮询服务用 `[RegisterToTaskService]`。安全监控 `SafetyMonitorService` 每 20ms 读快照并更新 `AlarmService` 条件集合。
+- 关键安全不变量：
+  - 拍照前 `EnsureInPositionAsync` 检查：安全监控健康、无活动报警、所有轴使能、所有轴在容差内且不忙。
+  - 流程运行时 `ArmPositionSupervision(true)`；待机时只显示“未到位”，不因配方切换误报。
+  - 新致命报警时 `StopAll()`；`ResetFaults()` 才清除 emstop/hpause 与错误寄存器。
+- 控制卡连接只能由用户在主页选择网口和 NodeID 后点击“打开设备”发起；启动和安全监控轮询不自动连接控制卡。
+- 已移除仿真后端；所有运动状态、报警都来自研为 iMC3042E 实机读取。
+- 当前控制卡只接了一个轴（轴 0）。现场 `data/AppConfig.json5` 的 `Motion.Axes` 只保留 `Id=0`，`Operation.ZAxisId=0`；界面不再称呼“Z 轴”，当前位置标题用“轴当前位置”，参数标题用“轴参数”（代码里的 `ZAxisId` 属性名保留）。旧的 X/Y/Z 三轴配置已废弃，不要再带回现场。读取位置/示教/录入及速度加速度保存都在主页完成。
+- TCP 客户端 `TcpClientService` 默认 `127.0.0.1:8000`，按行收发 UTF-8；主页负责连接和配置持久化。每次触发前必须到位：无 `二次拍照位` 时发送 `11` 并等待结果 `1`=OK / `2`=NG；有二次位时发送 `11` 后先等待 `3`（一次拍照完成），再移动到二次位并等位、发送 `12` 并等待 `1`/`2` 最终结果。一轮只以最终结果计数一次；等待/发送失败进入流程故障。启动前要求 TCP 已连接。
+- 每次触发后最多等待当前步骤期望回复 3 秒；超时由 `PhotoWorkflowService.WaitForAcceptedReplyAsync` 进入 `AwaitingRetry`（`RetrySerial` 递增），`PhotoPageViewModel.ShowRetryDialogAsync` 在 UI 线程显示 `RetryDialogWindow`：点击“重拍”调用 `PhotoWorkflowService.Retry()` 并由等待逻辑重发当前 `11`/`12`，点击“停止”或关闭窗口则停止流程。
+- 已移除本地图像采集和图像显示（无 `ImageAcquisitionService`、`RecipeDemo.jpg` 及图像配置）；拍照判定完全由 TCP 回复驱动，无手工 OK/NG 按钮。
+- 手动控制：`MotionService.Jog` / `StopJog` 调 `ImcMotionBackend.StartJog` / `StopJog`（`MoveVel` 正向/负向、`MoveVel(0,0)` 停）；主页“伺服使能”调用 `EnableAll`，随后最多 2 秒轮询 `ServoOn` 反馈，只有反馈为真才把按钮文字设为“已使能”。伺服状态只在按钮上显示，`MainViewModel` 顶栏将“伺服未使能”映射为“轴未就绪”。点动按住在 `PhotoPageView.axaml.cs` 处理 Pointer 事件，松开、捕获丢失、窗口失活或页面卸载都会停止；手动点动只要求控制卡已连接且自动流程未运行/未故障。
+- 点动轴下拉框按 `Example/Jog.cs` 列出控制卡实际轴数 `MotionSnapshot.AxisCount` 对应的 `轴0..轴N-1`，默认 `轴0`；选中轴只影响点动，自动流程仍使用 `Operation.ZAxisId`。点动参数使用界面上同一组三个值，`StopJog` 必须停止按下时捕获的同一轴。
+- `ImcMotionBackend.Poll` 的 `GetMulParam` 块与主程序一致：每轴 4 项 aio/ena/homed/curvel；不要减为 3 项。
+- 当前位置：控制卡目前只接轴 0，但 `Poll` 仍按卡实际轴数 `n` 读回 `GetCurpos` 数组（`ref int` 传首元素：`PKG_IMC_GetCurpos(h, ref curpos[0], n)`）；`int[]` 不能改成 `long[]`（Windows 的 `long` 是 32 位，DLL 每轴写 4 字节）。以 `GetCurpos` 的返回值为准；仅当失败，或某轴读到 0 时，才按该轴直读 `PKG_IMC_GetParam32(h, curposLoc(225), ref value, axis)` 兜底；不能无条件覆盖，否则 `GetCurpos` 已读到的非零位置会被某些固件下的 0 覆盖。不使用编码器反馈（不调用 `PKG_IMC_GetEncp`/`GetParam32(encpLoc)`）。原始单位为脉冲；必须除以各自 `AxisConfig.PulsesPerMm`（即 `Feed/Screw`）后再写入 `MotionSnapshot.CommandPositionMm` 的 mm 字段；显示、示教和到位判定按 `Operation.ZAxisId`（现场为 0）对应的轴取值，不要直接使用脉冲数。
+- 配方按钮语义：**保存配方**=把界面当前一次/二次拍照位写入当前 `.rep`；**录入一次/录入二次**=读取当前轴位置填入对应拍照位并立即保存（录入二次会启用二次拍照）；**示教一次/示教二次**=以界面当前拍照位为目标给轴下发绝对运动并等到位（速度用 `RunVel`，超时用 `Operation.PositionTimeoutMs`，示教中可点“停止”中断，完成后结束 `_teaching` 状态）。示教期间 `_teaching=true` 时禁用编辑/点动/启动，配方有运行中或故障时禁止示教。示教仅移动轴，不触发拍照流程。
+- 使能反馈按厂商 C# 示例兼容：先看 `GetMulParam` 的 ena，仍为 0 时直读 `GetParam16(enaLoc)`，仍为 0 时读 `PKG_IMC_GetConfig` 的 `ena`（厂商 `Cfg.cs` 用该字段表示使能驱动器）。不要为使能调用 `PKG_IMC_ClearAxis`：它会清除轴位置和状态，绝对位置会失真。
+- `EnableAll` 按厂商“控制卡函数使用一般步骤”同时执行 `PKG_IMC_SetEna(1)` 和 `PKG_IMC_SetParam16(runLoc, -1, axis, 0)`；只写 `ena` 而 `run=0` 时轴不执行运动。
+- 手动点动按 `Example/Jog.cs`：按下仅 `SetAccel` + `MoveVel(±startVel, ±tgVel)`，不要先发 `MoveVel(0,0)` 再启动；松开/失焦时 `MoveVel(0,0)`。`MoveVel` 可在运动中改目标速度，因此点动启动不检查 `Busy`。
+- 点动按住期间 `CanJog` 必须保持 `true`，不要绑定 `!_jogActive`，否则按钮在按住时被禁用会丢失指针捕获并触发 `EndJog → MoveVel(0,0)`，按下即停；防重入用 `BeginJog` 里的 `_jogActive` 判断。
+- 手动点动完全按 `Example/Jog.cs` 的输入单位：`JogStartVel`（默认 10 脉冲/ms）、`JogVel`（默认 20 脉冲/ms）、`JogAcc`（默认 1 脉冲/ms²）直接传给 `MoveVel` / `SetAccel(acc,acc)`，不再从 mm 换算；这些字段在主页可编辑并保存到 `AppConfig`。选中任意轴都使用这组界面参数，不要求该轴有 `Motion.Axes` 配方配置。
+- `Connect` 后按厂商手册/快速步骤调用 `PKG_IMC_ClearIMC`、`SetPulWidth(1000ns)`、`SetVelAccLim`、`SetStopfilt(1)`、`SetExitfilt(0)`；不要调用 `ClearAxis`（清零位置/状态）。否则卡未配置时 `MoveVel` 可能返回成功但电机不动。
+- `PKG_IMC_*` 的返回值按厂商约定：**非零成功、0 失败，成功值不一定是 1**（实测 `SetVelAccLim` 可返回 1007）。不要写 `== 1` 判成功；否则打开设备会被误报“配置轴 0 运动参数失败（1007）”。
+- 伺服驱动器报警：`Poll` 取 `PKG_IMC_GetErrorReg` 的 bit6（`0x0040`，厂商 `IMC_ERR_ALM`）映射 `AxisSnapshot.Alarm`；`SafetyMonitorService` 产生 `A001 Critical` 并停止全部轴。报警输入默认不使能，连接时按 `Motion.ServoAlarmEnabled` / `Motion.ServoAlarmActiveHigh` 调用 `PKG_IMC_SetAlm(ena,polar,axis)`，否则不会产生该报警位。
+- 驱动器报警弹窗：`PhotoPageViewModel.RefreshUi` 检测活动 `A001`，每个报警 Key 只弹一次 `DriverAlarmDialogWindow`；报警恢复后再次出现可重新弹窗。弹窗显示期间延后 `RetryDialogWindow`，避免两个模态窗叠放。
+- `AxisConfig` 保存脉冲当量 `Feed`（默认 5000 脉冲/圈）和单位行程 `Screw`（默认 5 mm/圈），换算 `PulsesPerMm=Feed/Screw`（默认 1000 脉冲/mm），`PulsesPerMm` 是 `[JsonIgnore]` 只读换算值；两项在主页 Z 轴参数中可编辑并随“保存”写回配置。
+- 修改后运行 `dotnet build RecipePhotoApp.csproj -c Debug -m:1`；实机验证需现场连接控制卡。

@@ -1,0 +1,110 @@
+{
+  "format": "zvision-project",
+  "version": 2,
+  "savedAt": "2026-12-21 11:28:53",
+  "payload": {
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[ZVision.Models.VarModel, ZVision]], System.ObjectModel",
+    "$values": [
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "一次拍照位",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 0,
+        "_DataType": "double",
+        "_name": "一次拍照位",
+        "_Link": null,
+        "_value": 25.0,
+        "_category": "全部",
+        "_text": "25",
+        "_Expression": "NULL",
+        "_note": "当前产品配方的一次拍照位高度(mm)"
+      },
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "产品名",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 1,
+        "_DataType": "string",
+        "_name": "产品名",
+        "_Link": null,
+        "_value": "产品B",
+        "_category": "全部",
+        "_text": "产品B",
+        "_Expression": "NULL",
+        "_note": "当前产品配方名称"
+      },
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "二次拍照位",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 2,
+        "_DataType": "double",
+        "_name": "二次拍照位",
+        "_Link": null,
+        "_value": 35.0,
+        "_category": "全部",
+        "_text": "35",
+        "_Expression": "NULL",
+        "_note": "当前产品配方的二次拍照位高度(mm)"
+      },
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "二次拍照",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 3,
+        "_DataType": "bool",
+        "_name": "二次拍照",
+        "_Link": null,
+        "_value": true,
+        "_category": "全部",
+        "_text": "True",
+        "_Expression": "NULL",
+        "_note": "是否启用二次拍照"
+      }
+    ]
+  }
+}

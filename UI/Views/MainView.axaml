@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RecipePhotoApp.UI.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1500" d:DesignHeight="900"
+             x:Class="RecipePhotoApp.UI.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+	<UserControl.Resources>
+		<SolidColorBrush x:Key="Brush.Primary" Color="#0F2F4F" />
+		<SolidColorBrush x:Key="Brush.PrimaryDark" Color="#0B223A" />
+		<SolidColorBrush x:Key="Brush.Surface" Color="#F4F6F8" />
+		<SolidColorBrush x:Key="Brush.Sidebar" Color="#F5F7FA" />
+		<SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF" />
+		<SolidColorBrush x:Key="Brush.Border" Color="#DFE3E8" />
+	</UserControl.Resources>
+
+	<UserControl.Styles>
+		<Style Selector="Button.sidebar">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="#263238" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Left" />
+			<Setter Property="CornerRadius" Value="6" />
+			<Setter Property="Padding" Value="10,8" />
+		</Style>
+		<Style Selector="Button.sidebar:pointerover">
+			<Setter Property="Background" Value="#E3F2FD" />
+		</Style>
+		<Style Selector="Button.sidebar.active">
+			<Setter Property="Background" Value="#BBDEFB" />
+			<Setter Property="Foreground" Value="#0D47A1" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+		</Style>
+	</UserControl.Styles>
+
+	<Grid RowDefinitions="Auto,*,Auto" Background="{StaticResource Brush.Surface}">
+		<!-- 顶部标题栏（可拖动） -->
+		<Border Grid.Row="0" Name="TitleBarBorder" Background="{StaticResource Brush.Primary}" Padding="12,8" BorderBrush="{StaticResource Brush.PrimaryDark}" BorderThickness="0,0,0,2">
+			<Grid ColumnDefinitions="Auto,*,Auto">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+					<Image Name="ViewLogoImage" Width="28" Height="28" Margin="0 0 8 0" Stretch="Uniform" />
+					<TextBlock Text="产品配方拍照站" FontSize="21" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+					<Border Background="#33FFFFFF" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+						<TextBlock Text="{Binding StatusText}" Foreground="White" FontSize="12" />
+					</Border>
+				</StackPanel>
+				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+					<Border Background="{Binding SafetyBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center" MaxWidth="430">
+						<TextBlock Text="{Binding SafetySummary}" Foreground="{Binding SafetyTextBrush}" FontSize="12" FontWeight="SemiBold"
+						           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SafetySummary}" />
+					</Border>
+					<StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+						<TextBlock Text="活动报警" FontSize="13" Foreground="#DDFFFFFF" VerticalAlignment="Center" />
+						<TextBlock Text="{Binding ActiveAlarmCount}" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+					</StackPanel>
+					<Border Background="#33FFFFFF" CornerRadius="5" Padding="8,4" VerticalAlignment="Center">
+						<TextBlock Text="{Binding ModeBadge}" Foreground="White" FontSize="12" />
+					</Border>
+					<Button Name="ViewMinimizeButton" Click="OnViewMinimizeClick" Theme="{StaticResource CaptionButton}" ToolTip.Tip="最小化">
+						<PathIcon Theme="{StaticResource PathIcon-Inner}" Data="{StaticResource WindowMinimizeGlyph}" Foreground="White" />
+					</Button>
+					<Button Name="ViewMaximizeButton" Click="OnViewMaximizeClick" Theme="{StaticResource CaptionButton}" ToolTip.Tip="最大化/还原">
+						<PathIcon Name="ViewMaximizeIcon" Theme="{StaticResource PathIcon-Inner}" Data="{StaticResource WindowMaximizeGlyph}" Foreground="White" />
+					</Button>
+					<Button Name="ViewCloseButton" Click="OnViewCloseClick" Theme="{StaticResource CaptionButton}" ToolTip.Tip="关闭">
+						<PathIcon Theme="{StaticResource PathIcon-Inner}" Data="{StaticResource WindowCloseIconGlyph}" Foreground="White" />
+					</Button>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- 主内容：侧边栏 + 页面 -->
+		<Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+			<Border Grid.Column="0" Width="180" Background="{StaticResource Brush.Sidebar}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+				<StackPanel Margin="10" Spacing="6">
+					<Separator Background="{StaticResource Brush.Border}" Margin="0,4" />
+					<ItemsControl ItemsSource="{Binding NavItems}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="vm:NavItem">
+								<Button Classes="sidebar" Classes.active="{Binding IsActive}" Command="{Binding NavigateCommand}" Margin="0,0,0,6">
+									<StackPanel Orientation="Horizontal" Spacing="9">
+										<TextBlock Text="{Binding Icon}" FontSize="15" />
+										<TextBlock Text="{Binding Title}" />
+									</StackPanel>
+								</Button>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
+			</Border>
+
+			<Border Grid.Column="1" Background="{StaticResource Brush.Surface}" Padding="10">
+				<ContentControl Content="{Binding CurMainContent}" />
+			</Border>
+		</Grid>
+
+		<!-- 底部状态栏 -->
+		<Border Grid.Row="2" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,6">
+			<Grid ColumnDefinitions="Auto,*,Auto">
+				<TextBlock Text="{Binding StatusText, StringFormat='当前页面：{0}'}" FontSize="12" Foreground="#607D8B" />
+			</Grid>
+		</Border>
+	</Grid>
+</UserControl>

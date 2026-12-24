@@ -1,0 +1,9 @@
+<Project>
+	<PropertyGroup>
+		<IsRestorable>false</IsRestorable>
+	</PropertyGroup>
+	<!--文件结构（Web前端预留） -->
+	<ItemGroup>
+		<None Update="UI/App.vue;UI/index.html;UI/package.json;UI/package-lock.json;UI/tsconfig.json;UI/vite.config.js" DependentUpon="app.js"/>
+	</ItemGroup>
+</Project>

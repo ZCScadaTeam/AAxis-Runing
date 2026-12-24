@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RecipePhotoApp.UI.ViewModels.Pages"
+             xmlns:item="using:RecipePhotoApp.UI.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:Class="RecipePhotoApp.UI.Views.Pages.LogPageView"
+             x:DataType="vm:LogPageViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+        <!-- 标题 -->
+        <TextBlock Text="实时日志"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="#263238" />
+
+        <!-- 控制区 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="清空日志"
+                    Command="{Binding ClearCommand}" />
+            <TextBlock Text="等级筛选："
+                       VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding LogLevels}"
+                      SelectedItem="{Binding FilterLevel}"
+                      Width="100">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="搜索："
+                       VerticalAlignment="Center" />
+            <TextBox Width="220"
+                     Text="{Binding SearchText}"
+                     Watermark="输入关键词筛选日志..." />
+            <CheckBox Content="自动滚动"
+                      IsChecked="{Binding AutoScroll}"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="关闭后可自由浏览历史日志,新日志不会自动滚到底" />
+        </StackPanel>
+
+        <!-- 压力测试区（测试用，隐藏。需要时去掉 IsVisible） -->
+        <Border Grid.Row="2" IsVisible="False"
+                Background="#FAFAFA"
+                BorderBrush="#DFE3E8"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="🧪 测试："
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="#607D8B" />
+                <!-- 前台压测（在日志页面直接看） -->
+                <Button Content="直接 250条"
+                        Command="{Binding StressTestLightCommand}"
+                        IsEnabled="{Binding !IsStressTestRunning}"
+                        ToolTip.Tip="50条×5批, 50ms间隔" />
+                <Button Content="直接 2000条"
+                        Command="{Binding StressTestHeavyCommand}"
+                        IsEnabled="{Binding !IsStressTestRunning}"
+                        ToolTip.Tip="200条×10批, 10ms间隔" />
+                <Button Content="极限 4000条"
+                        Command="{Binding StressTestExtremeCommand}"
+                        IsEnabled="{Binding !IsStressTestRunning}"
+                        ToolTip.Tip="200条×20批, 5ms间隔" />
+                <TextBlock Text="{Binding IsStressTestRunning, StringFormat='测试中...'}"
+                           IsVisible="{Binding IsStressTestRunning}"
+                           VerticalAlignment="Center"
+                           Foreground="#E65100"
+                           FontWeight="SemiBold" />
+            </StackPanel>
+        </Border>
+
+        <!-- 日志显示区 -->
+        <Border Grid.Row="3"
+                Background="White"
+                BorderBrush="#DFE3E8"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="4">
+            <ScrollViewer x:Name="LogScrollViewer"
+                          VerticalScrollBarVisibility="Visible">
+                <ItemsControl ItemsSource="{Binding LogItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="item:LogItem">
+                            <Border Margin="2" Padding="4">
+                                <TextBlock Text="{Binding FormattedMessage}"
+                                           Foreground="{Binding LevelColor}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

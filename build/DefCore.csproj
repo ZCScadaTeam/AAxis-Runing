@@ -1,0 +1,77 @@
+<Project>
+	<PropertyGroup>
+		<IsRestorable>false</IsRestorable>
+	</PropertyGroup>
+	<!--文件结构 -->
+	<ItemGroup>
+		<Compile Update="Global.cs" DependentUpon="App.cs"/>
+		<None Update="$(ProjectName).csproj.DotSettings" DependentUpon="App.cs"/>
+		<None Include="Assets/.generated/**/*"/>
+	</ItemGroup>
+
+	<!-- Nuget引用 -->
+	<ItemGroup>
+		<Reference Include="$(CommonLibsPath)HslCommunication.dll"/>
+		<PackageReference Include="NLog" Version="$(NLogVersion)"/>
+		<PackageReference Include="NLog.Database" Version="$(NLogVersion)"/>
+		<PackageReference Include="SqlSugarCoreNoDrive" Version="$(SqlSugarVersion)"/>
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="$(SqliteVersion)"/>
+		<PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)"/>
+	</ItemGroup>
+
+	<!-- Framework (single-assembly：引用聚合 ZC.Framework.dll) -->
+	<ItemGroup>
+		<Analyzer Include="$(FrameworkLibsPath)$(FrameworkName).RoslynGen.dll"/>
+		<Reference Include="$(FrameworkLibsPath)$(FrameworkName).Framework.dll"/>
+	</ItemGroup>
+
+	<!-- 构建后：复制 Assets 到输出目录 -->
+	<Target Name="AssetsFileCopy" AfterTargets="Build">
+		<ItemGroup>
+			<AssetsFiles
+				Include="Assets/**/*.*"
+				Exclude="Assets/@bin/**/*.*;Assets/@data/**/*.*;Assets/@libs/**/*.*;
+               Assets/**/*.cs;Assets/**/*.private.*;Assets/Styles/**/*.*;Assets/UI/**/*.*;"/>
+			<ToBinFiles Include="Assets/@bin/**/*.*"/>
+			<ToDataFiles Include="Assets/@data/**/*.*"/>
+			<ToLibsFiles Include="Assets/@libs/**/*.*"/>
+		</ItemGroup>
+
+		<Copy SourceFiles="@(AssetsFiles)" DestinationFolder="$(OutDir)assets" SkipUnchangedFiles="true"/>
+		<Copy SourceFiles="@(ToBinFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true"/>
+		<Copy SourceFiles="@(ToDataFiles)" DestinationFolder="$(OutDir)data" SkipUnchangedFiles="true"/>
+		<Copy SourceFiles="@(ToLibsFiles)" DestinationFolder="$(OutDir)libs" SkipUnchangedFiles="true"/>
+	</Target>
+
+	<!-- Release：整理输出目录结构 -->
+	<Target Name="OutDirFileStructFormat-Release"
+			  AfterTargets="Build"
+			  Condition="'$(Configuration)' == 'Release'">
+		<ItemGroup>
+			<LibsDirFrameworkFiles Include="$(OutDir)$(FrameworkName).*;"/>
+		</ItemGroup>
+		<Move SourceFiles="@(LibsDirFrameworkFiles)"
+				DestinationFolder="$(OutDir)libs/framework"
+				OverwriteReadOnlyFiles="true"/>
+		<ItemGroup>
+			<LibsDirFiles
+				Include="$(OutDir)*.dll;$(OutDir)*.pdb;"
+				Exclude="$(OutDir)$(AssemblyName).*;$(OutDir)$(ProjectApplicationBaseName).*.*;"/>
+		</ItemGroup>
+		<Move SourceFiles="@(LibsDirFiles)"
+				DestinationFolder="$(OutDir)libs/common"
+				OverwriteReadOnlyFiles="true"/>
+	</Target>
+
+	<Target Name="OutDirFileStructFormat-Debug"
+			  AfterTargets="Build"
+			  Condition="'$(Configuration)' == 'Debug'">
+		<ItemGroup>
+			<DebugFiles Include="$(OutDir)$(AssemblyName).*;$(OutDir)$(ProjectApplicationBaseName).*.*;"/>
+		</ItemGroup>
+		<RemoveDir Directories="$(OutDir)@debug/"/>
+		<Copy SourceFiles="@(DebugFiles)"
+				DestinationFolder="$(OutDir)@debug/"
+				OverwriteReadOnlyFiles="true"/>
+	</Target>
+</Project>

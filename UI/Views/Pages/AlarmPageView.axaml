@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:pages="using:RecipePhotoApp.UI.ViewModels.Pages"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="750"
+             x:Class="RecipePhotoApp.UI.Views.Pages.AlarmPageView"
+             x:DataType="pages:AlarmPageViewModel">
+
+	<Grid RowDefinitions="Auto,1.05*,Auto,1.5*" RowSpacing="10">
+		<Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+			<StackPanel>
+				<TextBlock Text="报警记录" FontSize="18" FontWeight="Bold" Foreground="#263238" />
+			</StackPanel>
+			<Button Grid.Column="1" Content="全部确认" Command="{Binding AcknowledgeAllCommand}" Padding="14,7" VerticalAlignment="Center" />
+		</Grid>
+
+		<Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#EF9A9A" BorderThickness="1" CornerRadius="8" Padding="8">
+			<Grid RowDefinitions="Auto,*">
+				<Grid ColumnDefinitions="*,Auto" Margin="4,2,4,8">
+					<TextBlock Text="活动报警" FontSize="15" FontWeight="SemiBold" Foreground="#C62828" />
+					<TextBlock Grid.Column="1" Text="{Binding ActiveCountText, StringFormat='共 {0} 条'}" FontSize="12" Foreground="#C62828" />
+				</Grid>
+				<Grid Grid.Row="1">
+					<DataGrid ItemsSource="{Binding ActiveAlarms}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal"
+					          HeadersVisibility="Column" BorderThickness="0" Background="Transparent">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="状态" Binding="{Binding StateText}" Width="70" />
+							<DataGridTextColumn Header="级别" Binding="{Binding LevelText}" Width="75" />
+							<DataGridTextColumn Header="代码" Binding="{Binding Code}" Width="75" />
+							<DataGridTextColumn Header="来源" Binding="{Binding Source}" Width="90" />
+							<DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*" />
+							<DataGridTextColumn Header="触发时间" Binding="{Binding TriggerTimeText}" Width="150" />
+							<DataGridTextColumn Header="确认" Binding="{Binding AcknowledgeText}" Width="85" />
+						</DataGrid.Columns>
+					</DataGrid>
+					<TextBlock Text="{Binding EmptyActiveText}" IsVisible="{Binding !HasActiveAlarms}" Foreground="#90A4AE" FontSize="14"
+					           HorizontalAlignment="Center" VerticalAlignment="Center" />
+				</Grid>
+			</Grid>
+		</Border>
+
+		<TextBlock Grid.Row="2" Text="历史记录" FontSize="15" FontWeight="SemiBold" Foreground="#263238" Margin="2,4,0,0" />
+
+		<Border Grid.Row="3" Background="#FFFFFF" BorderBrush="#DFE3E8" BorderThickness="1" CornerRadius="8" Padding="8">
+			<DataGrid ItemsSource="{Binding HistoryAlarms}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal"
+			          HeadersVisibility="Column" BorderThickness="0" Background="Transparent">
+				<DataGrid.Columns>
+					<DataGridTextColumn Header="状态" Binding="{Binding StateText}" Width="70" />
+					<DataGridTextColumn Header="级别" Binding="{Binding LevelText}" Width="75" />
+					<DataGridTextColumn Header="代码" Binding="{Binding Code}" Width="70" />
+					<DataGridTextColumn Header="来源" Binding="{Binding Source}" Width="85" />
+					<DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*" />
+					<DataGridTextColumn Header="触发时间" Binding="{Binding TriggerTimeText}" Width="145" />
+					<DataGridTextColumn Header="恢复时间" Binding="{Binding ClearTimeText}" Width="145" />
+					<DataGridTextColumn Header="确认" Binding="{Binding AcknowledgeText}" Width="85" />
+				</DataGrid.Columns>
+			</DataGrid>
+		</Border>
+	</Grid>
+</UserControl>

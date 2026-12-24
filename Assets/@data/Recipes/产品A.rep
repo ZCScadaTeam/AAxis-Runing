@@ -1,0 +1,60 @@
+{
+  "format": "zvision-project",
+  "version": 2,
+  "savedAt": "2026-12-21 11:28:53",
+  "payload": {
+    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[ZVision.Models.VarModel, ZVision]], System.ObjectModel",
+    "$values": [
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "一次拍照位",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 0,
+        "_DataType": "double",
+        "_name": "一次拍照位",
+        "_Link": null,
+        "_value": 10.0,
+        "_category": "全部",
+        "_text": "10",
+        "_Expression": "NULL",
+        "_note": "当前产品配方的一次拍照位高度(mm)"
+      },
+      {
+        "<ModuleParam>k__BackingField": {
+          "<ModuleName>k__BackingField": "产品名",
+          "<ModuleNo>k__BackingField": 0,
+          "CyclicCount": 0,
+          "_Remarks": null,
+          "<ModuleEncode>k__BackingField": 1,
+          "<PluginName>k__BackingField": "",
+          "<IsUse>k__BackingField": true,
+          "<IsEnableBreakPoint>k__BackingField": false,
+          "<IsUseSuperTool>k__BackingField": true,
+          "_ElapsedTime": 0.0,
+          "_RunStatue": 2,
+          "<ProjectID>k__BackingField": -1
+        },
+        "_Index": 1,
+        "_DataType": "string",
+        "_name": "产品名",
+        "_Link": null,
+        "_value": "产品A",
+        "_category": "全部",
+        "_text": "产品A",
+        "_Expression": "NULL",
+        "_note": "当前产品配方名称"
+      }
+    ]
+  }
+}

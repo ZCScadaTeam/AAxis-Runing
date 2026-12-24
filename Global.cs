@@ -1,0 +1,14 @@
+global using Avalonia;
+global using Avalonia.Controls;
+global using ZC.Annotations;
+global using ZC.IOC;
+global using ZC.UI;
+global using ZC.UI.ControlLibs;
+global using ZC.UI.Controls;
+global using ZC.UI.Navigation;
+global using ZC.Tasks;
+global using ZC.UI.DSL;
+global using RecipePhotoApp;
+global using RecipePhotoApp.UI;
+global using System.Diagnostics;
+using System.Runtime.CompilerServices;

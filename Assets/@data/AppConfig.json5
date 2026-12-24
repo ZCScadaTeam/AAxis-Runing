@@ -1,0 +1,62 @@
+{
+  /* 独立拍照工位程序配置（修改后重启生效） */
+  "Databases": [
+    {
+      "Name": null,
+      "DbType": "Sqlite",
+      "ConnectionString": "Data Source=data/recipephoto.db",
+      "IsAutoCloseConnection": true
+    }
+  ],
+  "TaskServiceHostOptions": {
+    "MaxRemainStartCount": -1,
+    "EnableAutoRestart": true,
+    "IsUseThreadLongRunningMode": false
+  },
+
+  "Motion": {
+    "NetCardIndex": 0,
+    "NodeId": 0,
+    "OpenTimeoutMs": 1000,
+    "ServoAlarmEnabled": true,
+    "ServoAlarmActiveHigh": false,
+    "Axes": [
+      {
+        "Id": 0,
+        "Name": "轴",
+        "Feed": 5000,
+        "Screw": 5,
+        "Acc": 1500,
+        "Dec": 1500,
+        "RunVel": 200,
+        "JogAcc": 1,
+        "JogStartVel": 10,
+        "JogVel": 20,
+        "PositionTolerance": 0.05
+      }
+    ]
+  },
+
+  "Safety": {
+    "Enabled": true,
+    "PollIntervalMs": 20,
+    "HeartbeatTimeoutMs": 1000,
+    "PositionFaultDelayMs": 1500,
+    "StopOnFault": true
+  },
+
+  "Operation": {
+    "RecipeDirectory": "data",
+    "StateFile": "data/state.json",
+    "DefaultRecipe": "产品A.rep",
+    "ZAxisId": 0,
+    "PositionTimeoutMs": 15000,
+    "DiOffTimeoutMs": 3000,
+    "LoopAfterVerdict": true
+  },
+
+  "Tcp": {
+    "Host": "127.0.0.1",
+    "Port": 8000
+  }
+}

@@ -1,0 +1,34 @@
+<Project>
+	<PropertyGroup>
+		<IsRestorable>false</IsRestorable>
+		<TargetFramework>$(DotnetTargetFrameworkVersion)</TargetFramework>
+		<LangVersion>$(DotnetLangVersion)</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>true</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<NoWarn>CA1822</NoWarn>
+		<CETCompat>false</CETCompat>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>Assets/.generated</CompilerGeneratedFilesOutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	</PropertyGroup>
+
+	<!--发布打包-->
+	<PropertyGroup>
+		<PublishSingleFile>false</PublishSingleFile>
+		<SatelliteResourceLanguages>zh-CN</SatelliteResourceLanguages>
+	</PropertyGroup>
+
+	<!--
+		授权方案禁止单文件发布：
+		原生库需要定位并复算 ZCApp.Core.dll 的映像哈希，而单文件发布时程序集不落盘，这项校验会失效。
+		与其在运行时静默降级，不如在构建阶段直接报错。
+	-->
+	<Target Name="ZC_ForbidSingleFile" BeforeTargets="Build;Publish"
+	        Condition="'$(PublishSingleFile)' == 'true'">
+		<Error Code="ZC0001"
+		       Text="本框架的授权方案禁止单文件发布（PublishSingleFile=true）：原生库无法校验未落盘的托管程序集。请保持 PublishSingleFile=false。" />
+	</Target>
+</Project>

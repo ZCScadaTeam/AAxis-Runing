@@ -1,0 +1,21 @@
+<Application
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:system="using:System"
+	xmlns:role="using:ZC.UI.Role"
+	x:Class="RecipePhotoApp.UI.MyUiApp"
+	RequestedThemeVariant="Light">
+	<Application.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://ZC.UI.Theme/_index.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+			<role:UiRoleChecker x:Key="RoleChecker" />
+			<EnumEqualsConverter x:Key="EnumEqualsConverter" />
+		</ResourceDictionary>
+	</Application.Resources>
+	<Application.Styles>
+		<StyleInclude Source="avares://ZC.UI.Theme/Styles/_index.axaml" />
+		<UiTheme Locale="zh-CN" />
+	</Application.Styles>
+</Application>
